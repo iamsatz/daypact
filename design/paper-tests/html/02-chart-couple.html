@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>DayPact: Picture medicine chart, two people</title><style>
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Inter', 'Noto Sans', 'DejaVu Sans', sans-serif; color: #111; background: #fff; font-feature-settings: 'tnum' 1; }
+.page { width: 297mm; height: 210mm; padding: 10mm 12mm; display: flex; flex-direction: column; gap: 4mm; overflow: hidden; page-break-after: always; position: relative; }
+.page:last-child { page-break-after: auto; }
+h1 { font-size: 26pt; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+h2 { font-size: 16pt; font-weight: 700; line-height: 1.2; }
+h3 { font-size: 13pt; font-weight: 700; }
+p, li { font-size: 11pt; line-height: 1.45; }
+.muted { color: #444; }
+.small { font-size: 9pt; }
+.blank { display: inline-block; border-bottom: 1.5px solid #111; min-width: 40mm; height: 1.2em; vertical-align: bottom; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; border-bottom: 3px solid #111; padding-bottom: 3mm; }
+.head .meta { font-size: 10pt; color: #444; text-align: right; }
+.foot { margin-top: auto; border-top: 1.5px solid #111; padding-top: 2.5mm; display: flex; flex-wrap: wrap; gap: 2mm 8mm; font-size: 11pt; align-items: center; }
+.foot .note { width: 100%; font-weight: 600; }
+.foot .brand { margin-left: auto; font-size: 8pt; color: #666; }
+.replaced { border: 2px solid #111; padding: 1.5mm 3mm; font-weight: 700; font-size: 10pt; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+th, td { border: 1.5px solid #111; vertical-align: middle; }
+th { font-size: 12pt; font-weight: 700; text-align: left; padding: 2mm; background: #f2f2f2; }
+.tick { display: inline-block; width: 6mm; height: 6mm; border: 2px solid #111; border-radius: 1mm; vertical-align: middle; position: relative; }
+.tick.on::after { content: ''; position: absolute; left: 1.4mm; top: 0.1mm; width: 1.6mm; height: 3.4mm; border: solid #111; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
+.stk { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; line-height: 1; }
+.stk.circle { border-radius: 50%; }
+.stk.square { border-radius: 2mm; }
+.sample { background: #111; color: #fff; font-weight: 700; font-size: 11pt; padding: 2mm 4mm; border-radius: 1.5mm; }
+
+.chart th.slot { text-align: center; font-size: 13pt; }
+.chart th.slot div { display: flex; flex-direction: column; align-items: center; gap: 1mm; }
+.chart td { padding: 2mm; }
+.chart td.stkc { text-align: center; }
+.photo { width: 100%; height: 100%; border: 1.5px dashed #777; border-radius: 2mm; display: flex; align-items: center; justify-content: center; font-size: 9pt; color: #666; text-align: center; }
+.name { font-size: 18pt; font-weight: 700; line-height: 1.15; }
+.diff { margin-top: 1.5mm; font-size: 10pt; color: #444; }
+.diff b { font-size: 22pt; color: #111; letter-spacing: 0.02em; }
+.slotc { text-align: center; }
+.slotc .amt { font-size: 22pt; font-weight: 800; }
+.slotc .unit { font-size: 10pt; color: #444; }
+.food { font-size: 11pt; font-weight: 600; }
+.food div { display: flex; align-items: center; gap: 1.5mm; margin: 1mm 0; }
+.compact td { padding: 0.8mm 2mm; } .compact .food div { margin: 0.3mm 0; } .compact .tick { width: 4.8mm; height: 4.8mm; } .compact .photo { font-size: 8pt; } .compact th { padding: 1mm 2mm; }
+.lines { flex: 1; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(9mm - 1px), #999 calc(9mm - 1px), #999 9mm); }
+</style></head><body><section class="page chart compact" style="gap:3mm">
+  <div class="head"><h1>Medicines for two people</h1><div class="meta">One box per person. Never mix them.<br>Person 1 uses number stickers. Person 2 uses letter stickers.</div></div>
+  <div style="border:3px solid #111;border-radius:3mm;padding:2.5mm 3mm;display:flex;flex-direction:column;gap:2mm">
+  <div style="display:flex;align-items:center;gap:4mm"><h2 style="font-size:17pt">Person 1: <span class="blank" style="min-width:80mm"></span></h2><span class="small muted">Stickers for this person: numbers in circles (1, 2, 3)</span></div>
+  <table><colgroup><col style="width:21mm"><col style="width:44mm"><col style="width:72mm"><col><col><col><col><col style="width:32mm"></colgroup><tr><th>Sticker</th><th>Photo of strip</th><th>Medicine name<br><span class="small muted">and the text that differs</span></th><th class="slot"><div><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24h24"/><path d="M9 24a7 7 0 0 1 14 0"/><path d="M16 9v4M7 15l2.5 2M25 15l-2.5 2"/><path d="M13 6l3-3 3 3"/></svg>Morning</div></th><th class="slot"><div><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="6"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></svg>Afternoon</div></th><th class="slot"><div><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24h24"/><path d="M9 24a7 7 0 0 1 14 0"/><path d="M16 9v4M7 15l2.5 2M25 15l-2.5 2"/><path d="M13 3l3 3 3-3"/></svg>Evening</div></th><th class="slot"><div><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4a12 12 0 1 0 7 19A10 10 0 0 1 21 4z"/></svg>Night</div></th><th>Food</th></tr><tr style="height:13.5mm">
+  <td class="stkc"><span class="stk circle" style="width:9.5mm;height:9.5mm;border:2px dashed #777"></span></td>
+  <td style="padding:1.5mm"><div class="photo">Stick or print<br>photo here</div></td>
+  <td><div class="lines" style="height:100%"></div></td>
+  <td class="slotc"></td><td class="slotc"></td><td class="slotc"></td><td class="slotc"></td>
+  <td class="food"><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/></svg> Before</div><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7" fill="#111"/></svg> After</div></td>
+</tr><tr style="height:13.5mm">
+  <td class="stkc"><span class="stk circle" style="width:9.5mm;height:9.5mm;border:2px dashed #777"></span></td>
+  <td style="padding:1.5mm"><div class="photo">Stick or print<br>photo here</div></td>
+  <td><div class="lines" style="height:100%"></div></td>
+  <td class="slotc"></td><td class="slotc"></td><td class="slotc"></td><td class="slotc"></td>
+  <td class="food"><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/></svg> Before</div><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7" fill="#111"/></svg> After</div></td>
+</tr><tr style="height:13.5mm">
+  <td class="stkc"><span class="stk circle" style="width:9.5mm;height:9.5mm;border:2px dashed #777"></span></td>
+  <td style="padding:1.5mm"><div class="photo">Stick or print<br>photo here</div></td>
+  <td><div class="lines" style="height:100%"></div></td>
+  <td class="slotc"></td><td class="slotc"></td><td class="slotc"></td><td class="slotc"></td>
+  <td class="food"><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/></svg> Before</div><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7" fill="#111"/></svg> After</div></td>
+</tr></table></div>
+  <div style="border:3px solid #111;border-radius:3mm;padding:2.5mm 3mm;display:flex;flex-direction:column;gap:2mm">
+  <div style="display:flex;align-items:center;gap:4mm"><h2 style="font-size:17pt">Person 2: <span class="blank" style="min-width:80mm"></span></h2><span class="small muted">Stickers for this person: letters in squares (A, B, C)</span></div>
+  <table><colgroup><col style="width:21mm"><col style="width:44mm"><col style="width:72mm"><col><col><col><col><col style="width:32mm"></colgroup><tr><th>Sticker</th><th>Photo of strip</th><th>Medicine name<br><span class="small muted">and the text that differs</span></th><th class="slot"><div><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24h24"/><path d="M9 24a7 7 0 0 1 14 0"/><path d="M16 9v4M7 15l2.5 2M25 15l-2.5 2"/><path d="M13 6l3-3 3 3"/></svg>Morning</div></th><th class="slot"><div><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="6"/><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></svg>Afternoon</div></th><th class="slot"><div><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 24h24"/><path d="M9 24a7 7 0 0 1 14 0"/><path d="M16 9v4M7 15l2.5 2M25 15l-2.5 2"/><path d="M13 3l3 3 3-3"/></svg>Evening</div></th><th class="slot"><div><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4a12 12 0 1 0 7 19A10 10 0 0 1 21 4z"/></svg>Night</div></th><th>Food</th></tr><tr style="height:13.5mm">
+  <td class="stkc"><span class="stk square" style="width:9.5mm;height:9.5mm;border:2px dashed #777"></span></td>
+  <td style="padding:1.5mm"><div class="photo">Stick or print<br>photo here</div></td>
+  <td><div class="lines" style="height:100%"></div></td>
+  <td class="slotc"></td><td class="slotc"></td><td class="slotc"></td><td class="slotc"></td>
+  <td class="food"><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/></svg> Before</div><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7" fill="#111"/></svg> After</div></td>
+</tr><tr style="height:13.5mm">
+  <td class="stkc"><span class="stk square" style="width:9.5mm;height:9.5mm;border:2px dashed #777"></span></td>
+  <td style="padding:1.5mm"><div class="photo">Stick or print<br>photo here</div></td>
+  <td><div class="lines" style="height:100%"></div></td>
+  <td class="slotc"></td><td class="slotc"></td><td class="slotc"></td><td class="slotc"></td>
+  <td class="food"><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/></svg> Before</div><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7" fill="#111"/></svg> After</div></td>
+</tr><tr style="height:13.5mm">
+  <td class="stkc"><span class="stk square" style="width:9.5mm;height:9.5mm;border:2px dashed #777"></span></td>
+  <td style="padding:1.5mm"><div class="photo">Stick or print<br>photo here</div></td>
+  <td><div class="lines" style="height:100%"></div></td>
+  <td class="slotc"></td><td class="slotc"></td><td class="slotc"></td><td class="slotc"></td>
+  <td class="food"><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/></svg> Before</div><div><span class="tick "></span><svg width="20" height="20" viewBox="0 0 32 32" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7" fill="#111"/></svg> After</div></td>
+</tr></table></div>
+  <div class="foot">
+  <span>Made on <span class="blank" style="min-width:32mm"></span></span>
+  <span>Made by <span class="blank" style="min-width:38mm"></span></span>
+  <span>From prescription dated <span class="blank" style="min-width:32mm"></span></span>
+  <span class="replaced">REPLACED ON: ____________</span>
+  <span class="note">If anything changes, check with the doctor or pharmacist. Write only what the doctor or pharmacist told you.</span>
+  <span class="brand">DayPact paper test, v0.1, 16 Dec 2026</span>
+</div>
+</section></body></html>
