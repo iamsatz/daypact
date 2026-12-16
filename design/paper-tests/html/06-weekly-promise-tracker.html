@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>DayPact: Weekly promise tracker</title><style>
+@page { size: A4 portrait; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Inter', 'Noto Sans', 'DejaVu Sans', sans-serif; color: #111; background: #fff; font-feature-settings: 'tnum' 1; }
+.page { width: 210mm; height: 297mm; padding: 10mm 12mm; display: flex; flex-direction: column; gap: 4mm; overflow: hidden; page-break-after: always; position: relative; }
+.page:last-child { page-break-after: auto; }
+h1 { font-size: 26pt; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+h2 { font-size: 16pt; font-weight: 700; line-height: 1.2; }
+h3 { font-size: 13pt; font-weight: 700; }
+p, li { font-size: 11pt; line-height: 1.45; }
+.muted { color: #444; }
+.small { font-size: 9pt; }
+.blank { display: inline-block; border-bottom: 1.5px solid #111; min-width: 40mm; height: 1.2em; vertical-align: bottom; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; border-bottom: 3px solid #111; padding-bottom: 3mm; }
+.head .meta { font-size: 10pt; color: #444; text-align: right; }
+.foot { margin-top: auto; border-top: 1.5px solid #111; padding-top: 2.5mm; display: flex; flex-wrap: wrap; gap: 2mm 8mm; font-size: 11pt; align-items: center; }
+.foot .note { width: 100%; font-weight: 600; }
+.foot .brand { margin-left: auto; font-size: 8pt; color: #666; }
+.replaced { border: 2px solid #111; padding: 1.5mm 3mm; font-weight: 700; font-size: 10pt; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+th, td { border: 1.5px solid #111; vertical-align: middle; }
+th { font-size: 12pt; font-weight: 700; text-align: left; padding: 2mm; background: #f2f2f2; }
+.tick { display: inline-block; width: 6mm; height: 6mm; border: 2px solid #111; border-radius: 1mm; vertical-align: middle; position: relative; }
+.tick.on::after { content: ''; position: absolute; left: 1.4mm; top: 0.1mm; width: 1.6mm; height: 3.4mm; border: solid #111; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
+.stk { display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; line-height: 1; }
+.stk.circle { border-radius: 50%; }
+.stk.square { border-radius: 2mm; }
+.sample { background: #111; color: #fff; font-weight: 700; font-size: 11pt; padding: 2mm 4mm; border-radius: 1.5mm; }
+
+.chart th.slot { text-align: center; font-size: 13pt; }
+.chart th.slot div { display: flex; flex-direction: column; align-items: center; gap: 1mm; }
+.chart td { padding: 2mm; }
+.chart td.stkc { text-align: center; }
+.photo { width: 100%; height: 100%; border: 1.5px dashed #777; border-radius: 2mm; display: flex; align-items: center; justify-content: center; font-size: 9pt; color: #666; text-align: center; }
+.name { font-size: 18pt; font-weight: 700; line-height: 1.15; }
+.diff { margin-top: 1.5mm; font-size: 10pt; color: #444; }
+.diff b { font-size: 22pt; color: #111; letter-spacing: 0.02em; }
+.slotc { text-align: center; }
+.slotc .amt { font-size: 22pt; font-weight: 800; }
+.slotc .unit { font-size: 10pt; color: #444; }
+.food { font-size: 11pt; font-weight: 600; }
+.food div { display: flex; align-items: center; gap: 1.5mm; margin: 1mm 0; }
+.compact td { padding: 0.8mm 2mm; } .compact .food div { margin: 0.3mm 0; } .compact .tick { width: 4.8mm; height: 4.8mm; } .compact .photo { font-size: 8pt; } .compact th { padding: 1mm 2mm; }
+.lines { flex: 1; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(9mm - 1px), #999 calc(9mm - 1px), #999 9mm); }
+</style></head><body><section class="page">
+  <div class="head"><div><h1>My weekly promise</h1><p class="muted">One promise. One person who confirms it. Four to eight weeks.</p></div><div class="meta">Example: Sunday vitamin D<br>Done, then confirmed by a person</div></div>
+  <div style="display:flex;flex-direction:column;gap:4mm;font-size:13pt">
+    <span>I, <span class="blank" style="min-width:60mm"></span>, chose this promise myself. <span class="tick"></span></span>
+    <span>Every <span class="blank" style="min-width:35mm"></span> at <span class="blank" style="min-width:25mm"></span> I will <span class="blank" style="min-width:75mm"></span></span>
+    <span>My checker is <span class="blank" style="min-width:55mm"></span>. They agreed to reply. <span class="tick"></span></span>
+    <span>When it is done, I send a "done" message. They reply to confirm.</span>
+  </div>
+  <table><colgroup><col style="width:16mm"><col style="width:28mm"><col style="width:28mm"><col style="width:34mm"><col style="width:34mm"><col></colgroup>
+  <tr><th>Week</th><th>Date</th><th>Done at<br><span class="small">(time)</span></th><th>Confirmed by</th><th>How</th><th>If missed, what happened?</th></tr>
+  <tr style="height:13mm"><td style="text-align:center;font-size:16pt;font-weight:700">1</td><td></td><td></td><td></td><td class="small" style="padding:1.5mm 2mm"><span class="tick" style="width:4.5mm;height:4.5mm"></span> Message<br><span class="tick" style="width:4.5mm;height:4.5mm"></span> In person</td><td></td></tr><tr style="height:13mm"><td style="text-align:center;font-size:16pt;font-weight:700">2</td><td></td><td></td><td></td><td class="small" style="padding:1.5mm 2mm"><span class="tick" style="width:4.5mm;height:4.5mm"></span> Message<br><span class="tick" style="width:4.5mm;height:4.5mm"></span> In person</td><td></td></tr><tr style="height:13mm"><td style="text-align:center;font-size:16pt;font-weight:700">3</td><td></td><td></td><td></td><td class="small" style="padding:1.5mm 2mm"><span class="tick" style="width:4.5mm;height:4.5mm"></span> Message<br><span class="tick" style="width:4.5mm;height:4.5mm"></span> In person</td><td></td></tr><tr style="height:13mm"><td style="text-align:center;font-size:16pt;font-weight:700">4</td><td></td><td></td><td></td><td class="small" style="padding:1.5mm 2mm"><span class="tick" style="width:4.5mm;height:4.5mm"></span> Message<br><span class="tick" style="width:4.5mm;height:4.5mm"></span> In person</td><td></td></tr><tr style="height:13mm"><td style="text-align:center;font-size:16pt;font-weight:700">5</td><td></td><td></td><td></td><td class="small" style="padding:1.5mm 2mm"><span class="tick" style="width:4.5mm;height:4.5mm"></span> Message<br><span class="tick" style="width:4.5mm;height:4.5mm"></span> In person</td><td></td></tr><tr style="height:13mm"><td style="text-align:center;font-size:16pt;font-weight:700">6</td><td></td><td></td><td></td><td class="small" style="padding:1.5mm 2mm"><span class="tick" style="width:4.5mm;height:4.5mm"></span> Message<br><span class="tick" style="width:4.5mm;height:4.5mm"></span> In person</td><td></td></tr><tr style="height:13mm"><td style="text-align:center;font-size:16pt;font-weight:700">7</td><td></td><td></td><td></td><td class="small" style="padding:1.5mm 2mm"><span class="tick" style="width:4.5mm;height:4.5mm"></span> Message<br><span class="tick" style="width:4.5mm;height:4.5mm"></span> In person</td><td></td></tr><tr style="height:13mm"><td style="text-align:center;font-size:16pt;font-weight:700">8</td><td></td><td></td><td></td><td class="small" style="padding:1.5mm 2mm"><span class="tick" style="width:4.5mm;height:4.5mm"></span> Message<br><span class="tick" style="width:4.5mm;height:4.5mm"></span> In person</td><td></td></tr>
+  </table>
+  <div style="border:1.5px solid #111;border-radius:2mm;padding:3mm 4mm;display:flex;flex-direction:column;gap:2mm">
+    <h3>After four weeks, talk together. Write the words you hear.</h3>
+    <p>1. Did the promise get done? What helped? <span class="blank" style="width:100%"></span></p>
+    <p>2. How did the check feel, to the person and to the checker? <span class="blank" style="width:100%"></span></p>
+    <p>3. Would the person want more help, or less? Their words. <span class="blank" style="width:100%"></span></p>
+  </div>
+  <div class="foot"><span class="note">Only the person who makes the promise decides to start or stop it.</span><span class="brand">DayPact paper test, v0.1, 16 Dec 2026</span></div>
+</section></body></html>
