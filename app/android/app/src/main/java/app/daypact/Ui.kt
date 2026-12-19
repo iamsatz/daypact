@@ -94,3 +94,105 @@ fun View.marginTop(dpv: Int): View {
     layoutParams = lp
     return this
 }
+
+/** A row: label, then  [ - ]  value  [ + ]. For numbers without typing. */
+fun Context.stepper(label: String, value: Int, step: Int, min: Int, max: Int, format: (Int) -> String, onChange: (Int) -> Unit): LinearLayout {
+    var v = value
+    val box = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(Tokens.S3)
+        }
+    }
+    box.addView(text(label, Tokens.T_SMALL, Tokens.INK_SOFT))
+    val row = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        background = rounded(Tokens.SURFACE, 12, Tokens.LINE)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56)).apply { topMargin = dp(Tokens.S1) }
+    }
+    val shown = text(format(v), Tokens.T_BODY, Tokens.INK, bold = true).apply {
+        gravity = Gravity.CENTER
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+    }
+    fun btn(sign: String, delta: Int) = text(sign, Tokens.T_TITLE, Tokens.GREEN, bold = true).apply {
+        gravity = Gravity.CENTER
+        layoutParams = LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.MATCH_PARENT)
+        setOnClickListener {
+            v = (v + delta).coerceIn(min, max); shown.text = format(v); onChange(v)
+        }
+    }
+    row.addView(btn("\u2212", -step)); row.addView(shown); row.addView(btn("+", step))
+    box.addView(row)
+    return box
+}
+
+/** On / off switch row with a label. */
+fun Context.switchRow(label: String, help: String?, on: Boolean, onChange: (Boolean) -> Unit): LinearLayout =
+    LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(Tokens.S3)
+        }
+        val texts = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            addView(text(label, Tokens.T_BODY, Tokens.INK, bold = true))
+            if (help != null) addView(text(help, Tokens.T_SMALL, Tokens.INK_SOFT))
+        }
+        addView(texts)
+        addView(android.widget.Switch(context).apply {
+            isChecked = on
+            setOnCheckedChangeListener { _, c -> onChange(c) }
+        })
+    }
+
+/** Seven round day toggles: S M T W T F S. */
+fun Context.dayPicker(days: Int, onChange: (Int) -> Unit): LinearLayout {
+    var d = days
+    val names = listOf("S", "M", "T", "W", "T", "F", "S")
+    val row = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(Tokens.S2)
+        }
+    }
+    names.forEachIndexed { i, n ->
+        val t = text(n, Tokens.T_BODY, Tokens.INK, bold = true).apply {
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = if (i < 6) dp(6) else 0 }
+        }
+        fun paint() {
+            val on = d and (1 shl i) != 0
+            t.background = if (on) rounded(Tokens.GREEN, 999) else rounded(Tokens.SURFACE, 999, Tokens.LINE)
+            t.setTextColor(if (on) Color.WHITE else Tokens.INK_SOFT)
+        }
+        paint()
+        t.setOnClickListener { d = d xor (1 shl i); paint(); onChange(d) }
+        row.addView(t)
+    }
+    return row
+}
+
+fun Context.input(value: String, hint: String, type: Int): android.widget.EditText =
+    android.widget.EditText(this).apply {
+        setText(value); this.hint = hint; textSize = Tokens.T_BODY; inputType = type
+        background = rounded(Tokens.SURFACE, 12, Tokens.LINE)
+        setPadding(dp(Tokens.S3), dp(Tokens.S3), dp(Tokens.S3), dp(Tokens.S3))
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(Tokens.S2)
+        }
+    }
+
+fun Context.section(title: String, help: String? = null): LinearLayout = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        topMargin = dp(Tokens.S4)
+    }
+    addView(text(title, Tokens.T_BODY, Tokens.INK, bold = true))
+    if (help != null) addView(text(help, Tokens.T_SMALL, Tokens.INK_SOFT))
+}
+
+fun android.app.Activity.screen(col: LinearLayout) =
+    setContentView(android.widget.ScrollView(this).apply { setBackgroundColor(Tokens.BG); addView(col) })

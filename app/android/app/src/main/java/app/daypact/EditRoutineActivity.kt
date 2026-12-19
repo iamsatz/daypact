@@ -26,6 +26,10 @@ class EditRoutineActivity : Activity() {
     private var minute = 0
     private var photoPath: String? = null
     private var enabled = true
+    private var days = Routine.ALL_DAYS
+    private var waitMinutes = 0
+    private var promise = false
+    private lateinit var waitText: EditText
     private var cameraUri: Uri? = null
 
     private lateinit var nameField: EditText
@@ -39,6 +43,7 @@ class EditRoutineActivity : Activity() {
         if (existing != null) {
             id = existing.id; hour = existing.hour; minute = existing.minute
             photoPath = existing.photoPath; enabled = existing.enabled
+            days = existing.days; waitMinutes = existing.waitMinutes; promise = existing.promise
         }
         build(existing)
     }
@@ -66,6 +71,8 @@ class EditRoutineActivity : Activity() {
             }, hour, minute, false).show()
         }
         col.addView(timeButton)
+        col.addView(text("Days", Tokens.T_SMALL, Tokens.INK_SOFT).marginTop(Tokens.S3))
+        col.addView(dayPicker(days) { days = it })
 
         col.addView(text("Photo", Tokens.T_BODY, Tokens.INK, bold = true).marginTop(Tokens.S4))
         col.addView(text("Photo of the tablet strip, glass or plate. Mom sees this big.", Tokens.T_SMALL, Tokens.INK_SOFT))
@@ -85,6 +92,14 @@ class EditRoutineActivity : Activity() {
         col.addView(bigButton("Choose from gallery", primary = false) {
             startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), REQ_PICK)
         })
+
+        col.addView(section("Then wait (optional)",
+            "After Done, ring again after the minutes you set. For example, the gap your doctor told you before food."))
+        col.addView(stepper("Wait", waitMinutes, 5, 0, 240, { if (it == 0) "Off" else "$it minutes" }) { waitMinutes = it })
+        waitText = input(existing?.waitText ?: "", "What to say then, e.g. You can eat now", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
+        col.addView(waitText)
+
+        col.addView(switchRow("Promise", "Pause your chosen apps from this time until your verifier unlocks. Set it up in Promise.", promise) { promise = it })
 
         if (existing != null) {
             col.addView(bigButton(if (enabled) "Turn off for now" else "Turn on", primary = false) {
@@ -147,7 +162,8 @@ class EditRoutineActivity : Activity() {
             Toast.makeText(this, "Write what it is first", Toast.LENGTH_LONG).show(); return
         }
         if (id == -1) id = store.newId()
-        val r = Routine(id, name, hour, minute, photoPath, enabled)
+        val r = Routine(id, name, hour, minute, photoPath, enabled, days, waitMinutes,
+            waitText.text.toString().trim(), promise)
         store.save(r)
         Alarms.schedule(this, r)
         Toast.makeText(this, if (enabled) "Saved. It will ring at ${r.timeLabel()}" else "Saved. Turned off", Toast.LENGTH_LONG).show()

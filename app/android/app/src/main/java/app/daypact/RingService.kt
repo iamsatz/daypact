@@ -33,10 +33,12 @@ class RingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val id = intent?.getIntExtra(Alarms.EXTRA_ID, -1) ?: -1
         val day = intent?.getStringExtra(Alarms.EXTRA_DAY) ?: Store.today()
-        if (Store(this).routine(id) == null) { stopSelf(); return START_NOT_STICKY }
-        addActive(this, id, day)
-        showFor(id, day)
-        ring()
+        val mode = intent?.getStringExtra(Alarms.EXTRA_MODE) ?: Alarms.MODE_TASK
+        val spec = RingSpecs.of(this, id, mode)
+        if (spec == null) { if (active(this).isEmpty()) stopSelf(); return START_NOT_STICKY }
+        addActive(this, id, day, mode)
+        showFor(id, day, mode)
+        ring(spec.ringSeconds)
         return START_NOT_STICKY
     }
 
@@ -53,36 +55,36 @@ class RingService : Service() {
         if (next == null) {
             silence(); stopForegroundCompat(); stopSelf()
         } else {
-            showFor(next.first, next.second)
+            showFor(next.id, next.day, next.mode)
         }
     }
 
-    private fun showFor(id: Int, day: String) {
-        val r = Store(this).routine(id) ?: return
+    private fun showFor(id: Int, day: String, mode: String) {
+        val r = RingSpecs.of(this, id, mode) ?: return
         ensureChannel(this)
         val card = Intent(this, RingActivity::class.java).apply {
-            putExtra(Alarms.EXTRA_ID, id); putExtra(Alarms.EXTRA_DAY, day)
+            putExtra(Alarms.EXTRA_ID, id); putExtra(Alarms.EXTRA_DAY, day); putExtra(Alarms.EXTRA_MODE, mode)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
         }
         val cardPi = PendingIntent.getActivity(this, id, card,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val doneI = Intent(this, AlarmReceiver::class.java).apply {
             action = Alarms.ACTION_DONE
-            putExtra(Alarms.EXTRA_ID, id); putExtra(Alarms.EXTRA_DAY, day)
+            putExtra(Alarms.EXTRA_ID, id); putExtra(Alarms.EXTRA_DAY, day); putExtra(Alarms.EXTRA_MODE, mode)
         }
         val donePi = PendingIntent.getBroadcast(this, 50_000 + id, doneI,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_bell)
-            .setContentTitle(r.name)
-            .setContentText("${r.timeLabel()}  Tap to open")
+            .setContentTitle(r.title)
+            .setContentText("${r.timeText}  Tap to open")
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setContentIntent(cardPi)
             .setFullScreenIntent(cardPi, true)
-            .addAction(Notification.Action.Builder(null, Store(this).doneWord, donePi).build())
+            .addAction(Notification.Action.Builder(null, r.primary, donePi).build())
             .build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -94,7 +96,7 @@ class RingService : Service() {
         if (MainActivity.visible) startActivity(card)
     }
 
-    private fun ring() {
+    private fun ring(seconds: Int) {
         silence()
         try {
             val uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
@@ -111,7 +113,7 @@ class RingService : Service() {
         } catch (_: Exception) { /* vibration still works */ }
         vibrator()?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 800, 600), 0))
         handler.removeCallbacks(stopSound)
-        handler.postDelayed(stopSound, RING_SECONDS * 1000L)
+        handler.postDelayed(stopSound, seconds * 1000L)
     }
 
     private fun silence() {
@@ -139,23 +141,22 @@ class RingService : Service() {
     companion object {
         const val CHANNEL = "ring"
         const val NOTIF_BASE = 1000
-        const val RING_SECONDS = 120
         private var instance: RingService? = null
 
-        fun start(ctx: Context, id: Int, day: String) {
+        fun start(ctx: Context, id: Int, day: String, mode: String = Alarms.MODE_TASK) {
             val i = Intent(ctx, RingService::class.java).apply {
-                putExtra(Alarms.EXTRA_ID, id); putExtra(Alarms.EXTRA_DAY, day)
+                putExtra(Alarms.EXTRA_ID, id); putExtra(Alarms.EXTRA_DAY, day); putExtra(Alarms.EXTRA_MODE, mode)
             }
             try {
                 ctx.startForegroundService(i)
             } catch (e: Exception) {
                 // Phone refused to start the ringer: post a loud notice instead.
-                fallbackNotice(ctx, id, day)
+                fallbackNotice(ctx, id, day, mode)
             }
         }
 
-        private fun fallbackNotice(ctx: Context, id: Int, day: String) {
-            val r = Store(ctx).routine(id) ?: return
+        private fun fallbackNotice(ctx: Context, id: Int, day: String, mode: String) {
+            val r = RingSpecs.of(ctx, id, mode) ?: return
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (nm.getNotificationChannel("ring_fallback") == null) {
                 nm.createNotificationChannel(NotificationChannel("ring_fallback", "Routine alarms (backup)", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -165,13 +166,13 @@ class RingService : Service() {
                 })
             }
             val card = Intent(ctx, RingActivity::class.java).apply {
-                putExtra(Alarms.EXTRA_ID, id); putExtra(Alarms.EXTRA_DAY, day)
+                putExtra(Alarms.EXTRA_ID, id); putExtra(Alarms.EXTRA_DAY, day); putExtra(Alarms.EXTRA_MODE, mode)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             val pi = PendingIntent.getActivity(ctx, id, card, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             nm.notify(NOTIF_BASE + id, Notification.Builder(ctx, "ring_fallback")
                 .setSmallIcon(R.drawable.ic_bell)
-                .setContentTitle(r.name).setContentText(r.timeLabel())
+                .setContentTitle(r.title).setContentText(r.timeText)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setContentIntent(pi).setFullScreenIntent(pi, true)
                 .setAutoCancel(true).build())
@@ -199,14 +200,17 @@ class RingService : Service() {
         // Routines ringing right now, saved so the card can find them.
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("ringing", Context.MODE_PRIVATE)
 
-        fun active(ctx: Context): List<Pair<Int, String>> =
+        data class Active(val id: Int, val day: String, val mode: String)
+
+        fun active(ctx: Context): List<Active> =
             (prefs(ctx).getStringSet("a", emptySet()) ?: emptySet()).mapNotNull {
-                val p = it.split("|"); p.getOrNull(0)?.toIntOrNull()?.let { id -> id to (p.getOrNull(1) ?: "") }
+                val p = it.split("|")
+                p.getOrNull(0)?.toIntOrNull()?.let { id -> Active(id, p.getOrNull(1) ?: "", p.getOrNull(2) ?: Alarms.MODE_TASK) }
             }
 
-        private fun addActive(ctx: Context, id: Int, day: String) {
+        private fun addActive(ctx: Context, id: Int, day: String, mode: String) {
             val set = (prefs(ctx).getStringSet("a", emptySet()) ?: emptySet()).filterNot { it.startsWith("$id|") }.toMutableSet()
-            set.add("$id|$day")
+            set.add("$id|$day|$mode")
             prefs(ctx).edit().putStringSet("a", set).apply()
         }
 

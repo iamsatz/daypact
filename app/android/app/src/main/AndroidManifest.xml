@@ -17,6 +17,20 @@
     <!-- Optional: tell a family member by SMS -->
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- Promise: list home screen apps so you can choose which to pause -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -35,6 +49,27 @@
 
         <activity android:name=".EditRoutineActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".WaterActivity" android:exported="false" />
+        <activity android:name=".FastActivity" android:exported="false" />
+        <activity android:name=".FeverActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".PromiseActivity" android:exported="false" />
+        <activity
+            android:name=".PauseActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="app.daypact.pause" />
+
+        <service
+            android:name=".PauseWatcher"
+            android:exported="false"
+            android:label="DayPact Promise"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/pause_watcher" />
+        </service>
 
         <activity
             android:name=".RingActivity"
