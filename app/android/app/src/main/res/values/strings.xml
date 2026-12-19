@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DayPact</string>
+    <string name="pause_watcher_desc">DayPact Promise: sees only which app is opened, to pause the apps you chose until your routine is done. It never reads what is inside apps.</string>
 </resources>

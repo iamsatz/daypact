@@ -23,6 +23,7 @@ class RingActivity : Activity() {
 
     private var id = -1
     private var day = ""
+    private var mode = Alarms.MODE_TASK
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,23 +50,22 @@ class RingActivity : Activity() {
     private fun load(i: Intent) {
         id = i.getIntExtra(Alarms.EXTRA_ID, -1)
         day = i.getStringExtra(Alarms.EXTRA_DAY) ?: Store.today()
-        val r = Store(this).routine(id)
-        if (r == null) { finish(); return }
-        setContentView(build(r))
+        mode = i.getStringExtra(Alarms.EXTRA_MODE) ?: Alarms.MODE_TASK
+        val spec = RingSpecs.of(this, id, mode)
+        if (spec == null) { finish(); return }
+        setContentView(build(spec))
     }
 
-    private fun build(r: Routine): View {
-        val store = Store(this)
+    private fun build(r: RingSpec): View {
         val root = column(Tokens.S4).apply {
             setBackgroundColor(Tokens.BG)
             gravity = Gravity.CENTER_HORIZONTAL
         }
 
-        val who = store.personName
-        root.addView(text(if (who.isBlank()) "It is time" else "$who, it is time", Tokens.T_BODY, Tokens.INK_SOFT).apply {
+        root.addView(text(r.lead, Tokens.T_BODY, Tokens.INK_SOFT).apply {
             gravity = Gravity.CENTER
         })
-        root.addView(text(r.timeLabel(), Tokens.T_HUGE, Tokens.INK, bold = true).apply {
+        root.addView(text(r.timeText, Tokens.T_HUGE, Tokens.INK, bold = true).apply {
             gravity = Gravity.CENTER
         })
 
@@ -82,42 +82,53 @@ class RingActivity : Activity() {
             }
         }
         val bmp = r.photoPath?.let { Photos.load(it, 1400) }
-        if (bmp != null) photo.setImageBitmap(bmp) else {
+        if (bmp != null) {
+            photo.setImageBitmap(bmp); root.addView(photo)
+        } else if (r.emoji != null) {
+            root.addView(text(r.emoji, 120f).apply {
+                gravity = Gravity.CENTER
+                background = rounded(Tokens.SURFACE, 24, Tokens.LINE)
+                layoutParams = photo.layoutParams
+            })
+        } else {
             photo.setImageResource(R.drawable.ic_bell)
             photo.scaleType = ImageView.ScaleType.CENTER_INSIDE
             photo.setColorFilter(Tokens.LINE)
+            root.addView(photo)
         }
-        root.addView(photo)
 
-        root.addView(text(r.name, Tokens.T_HUGE, Tokens.INK, bold = true).apply {
+        root.addView(text(r.title, Tokens.T_HUGE, Tokens.INK, bold = true).apply {
             gravity = Gravity.CENTER
             maxLines = 3
         }.marginTop(Tokens.S4))
 
         // The one button. Huge, green, check mark first so the word matters less.
         root.addView(Button(this).apply {
-            text = "\u2713  ${store.doneWord}"
+            text = r.primary
             isAllCaps = false
-            textSize = 36f
+            textSize = if (r.primary.length > 12) 28f else 36f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             stateListAnimator = null
             background = rounded(Tokens.GREEN, 28)
-            contentDescription = store.doneWord
+            contentDescription = r.primary
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(128)).apply {
                 topMargin = dp(Tokens.S4)
             }
-            setOnClickListener { tapDone() }
+            setOnClickListener { tap(primary = true) }
         })
+        if (r.secondary != null) {
+            root.addView(bigButton(r.secondary, primary = false) { tap(primary = false) })
+        }
         return root
     }
 
-    private fun tapDone() {
-        Done.mark(this, id, day)
+    private fun tap(primary: Boolean) {
+        if (primary) Done.primary(this, id, day, mode) else Done.secondary(this, id, day, mode)
         // Show the next ringing routine if two were due together, else close.
         val next = RingService.active(this).firstOrNull()
         if (next != null) {
-            load(Intent().putExtra(Alarms.EXTRA_ID, next.first).putExtra(Alarms.EXTRA_DAY, next.second))
+            load(Intent().putExtra(Alarms.EXTRA_ID, next.id).putExtra(Alarms.EXTRA_DAY, next.day).putExtra(Alarms.EXTRA_MODE, next.mode))
         } else {
             setContentView(column().apply {
                 setBackgroundColor(Tokens.GREEN_SOFT)

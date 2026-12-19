@@ -76,11 +76,27 @@ class MainActivity : Activity() {
             })
         }
         val today = Store.today()
-        routines.forEach { r -> col.addView(routineRow(r, store.statusFor(r.id, today))) }
+        val dow = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+        routines.filter { it.ringsOn(dow) }.forEach { r -> col.addView(routineRow(r, store.statusFor(r.id, today))) }
+        routines.filterNot { it.ringsOn(dow) }.takeIf { it.isNotEmpty() }?.let { rest ->
+            col.addView(text("Not today: " + rest.joinToString(", ") { it.name }, Tokens.T_SMALL, Tokens.INK_SOFT).marginTop(Tokens.S2))
+        }
 
         col.addView(bigButton("+  Add routine") {
             startActivity(Intent(this, EditRoutineActivity::class.java))
         })
+
+        // Other routines: water, fasting, fever log, promise
+        col.addView(text("More", Tokens.T_BODY, Tokens.INK, bold = true).marginTop(Tokens.S5))
+        col.addView(moduleRow("\uD83D\uDCA7", "Water",
+            if (store.waterOn) "${store.glasses()} of ${store.waterGoal} glasses today" else "Off", WaterActivity::class.java))
+        col.addView(moduleRow("\uD83C\uDF7D\uFE0F", "Fasting",
+            if (store.fastOn) FastActivity.status(store).let { "${it.first}. ${it.second}" } else "Off", FastActivity::class.java))
+        val lastFever = store.fever().firstOrNull()
+        col.addView(moduleRow("\uD83C\uDF21\uFE0F", "Fever log",
+            lastFever?.let { "Last: ${formatClock(it.at)} ${it.person}".trim() } ?: "No entries", FeverActivity::class.java))
+        col.addView(moduleRow("\u23F8", "Promise",
+            if (store.pauseActive()) "Paused until ${formatClock(store.pauseEndsAt)}" else "Pause apps until done", PromiseActivity::class.java))
         if (routines.isNotEmpty()) {
             col.addView(bigButton("Test ring now", primary = false) {
                 RingService.start(this, routines.first().id, Done.TEST_DAY)
@@ -156,6 +172,26 @@ class MainActivity : Activity() {
         return row
     }
 
+    private fun moduleRow(icon: String, title: String, sub: String, target: Class<*>): View =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(Tokens.SURFACE, stroke = Tokens.LINE)
+            setPadding(dp(Tokens.S3), dp(Tokens.S3), dp(Tokens.S3), dp(Tokens.S3))
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(Tokens.S2 + Tokens.S1)
+            }
+            addView(text(icon, Tokens.T_TITLE).apply { layoutParams = LinearLayout.LayoutParams(dp(48), LinearLayout.LayoutParams.WRAP_CONTENT) })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                addView(text(title, Tokens.T_BODY, Tokens.INK, bold = true))
+                addView(text(sub, Tokens.T_SMALL, Tokens.INK_SOFT))
+            })
+            addView(text("\u203A", Tokens.T_TITLE, Tokens.INK_SOFT))
+            setOnClickListener { startActivity(Intent(this@MainActivity, target)) }
+        }
+
     /** One line per day: 3 of 4 done, plus which were not done. */
     private fun history(store: Store, routines: List<Routine>): View {
         val box = card()
@@ -200,6 +236,11 @@ class MainActivity : Activity() {
             }
         }
         val store = Store(this)
+        if (store.routines().any { it.promise } && !Promise.serviceEnabled(this)) {
+            list += "Promise is on for a routine, but app pausing is not allowed yet." to {
+                startActivity(Intent(this, PromiseActivity::class.java))
+            }
+        }
         if (store.familyPhone.isNotBlank() && !Family.canSend(this)) {
             list += "SMS to family is not allowed yet." to {
                 requestPermissions(arrayOf(Manifest.permission.SEND_SMS), 2)
